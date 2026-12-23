@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastering Gerunds | B2 → C1 Interactive Presentation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- MediaPipe Hands & Camera Utils -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        matcha: {
+                            50: '#f4f7f2',
+                            100: '#e5ece0',
+                            200: '#ccdac3',
+                            300: '#a8bf9b',
+                            400: '#829f71',
+                            500: '#648253',
+                            600: '#4e6740',
+                            700: '#3f5235',
+                            800: '#34432d',
+                            900: '#2b3826',
+                        },
+                        blush: {
+                            50: '#fdf6f7',
+                            100: '#fae8eb',
+                            200: '#f5d4da',
+                            300: '#ecb3be',
+                            400: '#df8899',
+                            500: '#cc5e75',
+                        },
+                        cream: {
+                            50: '#fcfbf9',
+                            100: '#f7f4ee',
+                            200: '#eee9df',
+                            300: '#e0d8c8',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f7f4ee;
+            color: #2b3826;
+            overflow-x: hidden;
+        }
+        /* Smooth Slide Transitions */
+        .slide-enter {
+            animation: slideFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f7f4ee;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccdac3;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #829f71;
+        }
+        /* Gesture Feedback Pulse */
+        @keyframes gestureFlash {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+            25% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+            75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+        }
+        .gesture-overlay-active {
+            animation: gestureFlash 0.85s ease-out forwards;
+        }
+        .vocab-tag {
+            background-color: #fae8eb;
+            color: #8a3648;
+            padding: 0.1rem 0.45rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            font-size: 0.92em;
+            border: 1px solid #f5d4da;
+            cursor: help;
+            position: relative;
+        }
+        .vocab-tag:hover::after {
+            content: attr(data-def);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2b3826;
+            color: #fcfbf9;
+            padding: 0.35rem 0.6rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 400;
+            white-space: nowrap;
+            z-index: 50;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            pointer-events: none;
+        }
+        /* Mirror webcam preview so swipe feels natural */
+        #webcam-preview {
+            transform: scaleX(-1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-blush-200 selection:text-matcha-900">
+
+    <!-- Center Screen Gesture Flash Indicator -->
+    <div id="gesture-flash" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[100] pointer-events-none hidden">
+        <div class="bg-matcha-800/90 backdrop-blur-md text-cream-50 px-8 py-5 rounded-3xl shadow-2xl border border-matcha-500/40 flex items-center gap-4">
+            <span id="gesture-flash-icon" class="text-blush-300"></span>
+            <span id="gesture-flash-text" class="font-serif text-2xl font-semibold tracking-wide">NEXT SLIDE</span>
+        </div>
+    </div>
+
+    <!-- Top Header & Progress Bar -->
+    <header class="sticky top-0 z-40 bg-cream-50/90 backdrop-blur-md border-b border-matcha-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand & Sidebar Toggle -->
+            <div class="flex items-center gap-3">
+                <button id="toggle-menu-btn" onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-matcha-100 text-matcha-700 transition-colors" title="Sections Menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-matcha-600 text-cream-50 flex items-center justify-center font-serif font-bold text-lg shadow-sm">G</div>
+                    <div>
+                        <h1 class="font-serif font-semibold text-matcha-900 leading-tight text-sm sm:text-base">Mastering Gerunds</h1>
+                        <p class="text-[11px] text-matcha-500 font-medium tracking-wider uppercase">B1+/B2 → C1 Interactive Course</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide Counter & Section Badge -->
+            <div class="hidden md:flex items-center gap-3">
+                <span id="header-section-badge" class="px-3 py-1 rounded-full bg-blush-100 text-blush-500 border border-blush-200 text-xs font-semibold tracking-wide">
+                    Intro
+                </span>
+                <span id="header-slide-counter" class="text-sm font-medium text-matcha-700 bg-matcha-100 px-3 py-1 rounded-full">
+                    Slide 1 / 19
+                </span>
+            </div>
+
+            <!-- Quick Gesture Panel Toggle -->
+            <button onclick="toggleGesturePanel()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-matcha-100 hover:bg-matcha-200 text-matcha-800 text-xs sm:text-sm font-medium transition-all border border-matcha-200">
+                <i data-lucide="hand" class="w-4 h-4 text-matcha-600"></i>
+                <span class="hidden sm:inline">Gesture Control</span>
+                <span id="header-cam-dot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+            </button>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full h-1.5 bg-cream-200">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-matcha-500 via-matcha-400 to-blush-300 transition-all duration-500 ease-out" style="width: 5%;"></div>
+        </div>
+    </header>
+
+    <!-- Slide-out Navigation Drawer (Sections) -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-matcha-900/20 backdrop-blur-sm z-40 hidden transition-opacity"></div>
+    <aside id="sidebar-drawer" class="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-cream-50 border-r border-matcha-200 z-50 transform -translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <div class="p-5 border-b border-matcha-200 flex items-center justify-between bg-matcha-50">
+            <div>
+                <h2 class="font-serif font-bold text-lg text-matcha-900">Course Contents</h2>
+                <p class="text-xs text-matcha-600">Jump to any section</p>
+            </div>
+            <button onclick="toggleSidebar()" class="p-1.5 rounded-lg hover:bg-matcha-200 text-matcha-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div id="sidebar-nav-list" class="flex-1 overflow-y-auto p-3 space-y-1">
+            <!-- Populated by JS -->
+        </div>
+        <div class="p-4 border-t border-matcha-200 bg-cream-100 text-xs text-matcha-600">
+            <p class="font-semibold text-matcha-800 mb-1">💡 Tip:</p>
+            Hover over <span class="vocab-tag" data-def="Tooltip definition!">pink vocabulary</span> words to view definitions. Use ← / → arrow keys or hand swipes to navigate.
+        </div>
+    </aside>
+
+    <!-- Floating Camera Control Panel -->
+    <div id="gesture-panel" class="fixed bottom-24 right-4 sm:right-6 z-40 w-72 bg-cream-50/95 backdrop-blur-md rounded-2xl shadow-xl border border-matcha-200 overflow-hidden transition-all duration-300">
+        <!-- Panel Header -->
+        <div class="px-4 py-2.5 bg-matcha-700 text-cream-50 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4 text-blush-200"></i>
+                <span class="text-xs font-semibold tracking-wider uppercase">Hand Gesture Remote</span>
+            </div>
+            <button onclick="toggleGesturePanel()" class="text-matcha-200 hover:text-white" title="Minimize">
+                <i data-lucide="minus" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <div class="p-3.5 space-y-3">
+            <!-- Mini Video Preview -->
+            <div class="relative w-full h-32 bg-matcha-900 rounded-xl overflow-hidden border border-matcha-300 flex items-center justify-center">
+                <video id="webcam-preview" class="w-full h-full object-cover hidden" playsinline></video>
+                <canvas id="gesture-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                <div id="cam-placeholder" class="text-center px-3">
+                    <i data-lucide="hand" class="w-7 h-7 text-matcha-400 mx-auto mb-1"></i>
+                    <p class="text-[11px] text-matcha-200">Camera inactive. Press Start to enable hand swipe control.</p>
+                </div>
+                <!-- Hand Detected Badge -->
+                <div id="hand-badge" class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-800/75 text-stone-200 flex items-center gap-1">
+                    <span id="hand-dot" class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>
+                    <span id="hand-status-text">No Hand</span>
+                </div>
+            </div>
+
+            <!-- Telemetry Grid -->
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="bg-cream-100 rounded-lg p-2 border border-matcha-100">
+                    <span class="block text-matcha-500 text-[10px] uppercase font-semibold">Camera</span>
+                    <span id="cam-state-text" class="font-semibold text-matcha-900">Stopped</span>
+                </div>
+                <div class="bg-cream-100 rounded-lg p-2 border border-matcha-100">
+                    <span class="block text-matcha-500 text-[10px] uppercase font-semibold">Direction</span>
+                    <span id="gesture-dir-text" class="font-semibold text-matcha-900">Neutral</span>
+                </div>
+                <div class="col-span-2 bg-blush-50 rounded-lg p-2 border border-blush-200 flex items-center justify-between">
+                    <span class="text-blush-500 text-[10px] uppercase font-semibold">Last Gesture:</span>
+                    <span id="last-gesture-text" class="font-bold text-matcha-900">None</span>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex gap-2">
+                <button id="start-gesture-btn" onclick="startGestureControl()" class="flex-1 py-2 px-3 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-cream-50 text-xs font-semibold transition-all shadow-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i> START
+                </button>
+                <button id="stop-gesture-btn" onclick="stopGestureControl()" disabled class="flex-1 py-2 px-3 rounded-xl bg-cream-200 text-matcha-500 disabled:opacity-50 hover:bg-blush-200 hover:text-blush-500 text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
+                    <i data-lucide="square" class="w-3.5 h-3.5"></i> STOP
+                </button>
+            </div>
+            <p id="cam-error-msg" class="text-[10px] text-rose-600 hidden leading-tight"></p>
+        </div>
+    </div>
+
+    <!-- Main Slide Stage -->
+    <main class="flex-1 flex flex-col items-center justify-start px-4 sm:px-6 py-6 sm:py-10 pb-28">
+        <div id="slide-container" class="w-full max-w-4xl">
+            <!-- Active Slide Rendered Here -->
+        </div>
+    </main>
+
+    <!-- Bottom Sticky Navigation Bar -->
+    <footer class="fixed bottom-0 left-0 right-0 z-30 bg-cream-50/90 backdrop-blur-md border-t border-matcha-200/80">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <button id="prev-btn" onclick="prevSlide()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-cream-100 hover:bg-matcha-100 disabled:opacity-40 disabled:cursor-not-allowed text-matcha-800 font-medium text-sm border border-matcha-200 transition-all shadow-sm">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>PREVIOUS</span>
+            </button>
+
+            <div class="flex flex-col items-center">
+                <span id="footer-slide-counter" class="text-xs sm:text-sm font-semibold text-matcha-800">1 / 19</span>
+                <span class="text-[10px] text-matcha-500 hidden sm:block">Use ← / → keys or hand swipes</span>
+            </div>
+
+            <button id="next-btn" onclick="nextSlide()" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-matcha-600 hover:bg-matcha-700 disabled:opacity-40 disabled:cursor-not-allowed text-cream-50 font-medium text-sm transition-all shadow-md">
+                <span>NEXT</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================================
+        // 1. STATE MANAGEMENT & PERSISTENCE
+        // ============================================================
+        let currentSlideIndex = 0;
+        const userAnswers = {}; // Preserves all interactive exercise answers
+
+        // Helper to wrap vocabulary words with interactive definition tooltips
+        function v(word, def) {
+            return `<span class="vocab-tag" data-def="${def}">${word}</span>`;
+        }
+
+        // ============================================================
+        // 2. SLIDE DATA (19 Comprehensive Slides Covering All 8 Sections)
+        // ============================================================
+        const slides = [
+            // --- SLIDE 0: COVER ---
+            {
+                section: "Welcome",
+                title: "Mastering Gerunds",
+                subtitle: "From B1+/B2 Fluency to C1 Precision",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-8 sm:p-12 border border-matcha-200 shadow-sm text-center space-y-6">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-matcha-100 text-matcha-700 text-xs font-semibold tracking-widest uppercase">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Interactive English Grammar
+                        </div>
+                        <h1 class="font-serif text-4xl sm:text-6xl font-bold text-matcha-900 leading-tight">
+                            The Art of the <span class="text-matcha-600 italic">Gerund</span><br>
+                            <span class="text-2xl sm:text-3xl font-normal text-blush-500">(verb + -ing)</span>
+                        </h1>
+                        <p class="max-w-2xl mx-auto text-matcha-700 text-base sm:text-lg leading-relaxed">
+                            A structured, modern presentation designed to elevate your command of English gerunds, complete with <strong>interactive exercises</strong>, <strong>advanced vocabulary</strong>, and <strong>hands-free gesture navigation</strong>.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto pt-4 text-left">
+                            <div class="bg-matcha-50 p-4 rounded-2xl border border-matcha-200">
+                                <i data-lucide="book-open" class="w-5 h-5 text-matcha-600 mb-2"></i>
+                                <h3 class="font-semibold text-sm text-matcha-900">8 Core Modules</h3>
+                                <p class="text-xs text-matcha-600 mt-1">From basic forms to subtle C1 gerund vs. infinitive shifts.</p>
+                            </div>
+                            <div class="bg-blush-50 p-4 rounded-2xl border border-blush-200">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 text-blush-500 mb-2"></i>
+                                <h3 class="font-semibold text-sm text-matcha-900">7 Exercise Types</h3>
+                                <p class="text-xs text-matcha-600 mt-1">Instant feedback, rules, and bonus examples right on each slide.</p>
+                            </div>
+                            <div class="bg-cream-100 p-4 rounded-2xl border border-cream-300">
+                                <i data-lucide="hand" class="w-5 h-5 text-matcha-700 mb-2"></i>
+                                <h3 class="font-semibold text-sm text-matcha-900">Hand Swipe Control</h3>
+                                <p class="text-xs text-matcha-600 mt-1">Swipe right for NEXT, left for PREVIOUS using your webcam.</p>
+                            </div>
+                        </div>
+                        <div class="pt-4">
+                            <button onclick="nextSlide()" class="px-8 py-3.5 rounded-2xl bg-matcha-600 hover:bg-matcha-700 text-cream-50 font-semibold shadow-md transition-all inline-flex items-center gap-2">
+                                Begin Lesson <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 1: SECTION 1 - INTRO TO GERUNDS ---
+            {
+                section: "1. Introduction",
+                title: "What is a Gerund?",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 1 • Introduction to Gerunds</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-blush-100 text-blush-500 font-medium">Concepto Clave</span>
+                        </div>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">What are Gerunds & How are they Formed?</h2>
+                        <p class="text-matcha-700 leading-relaxed">
+                            A <strong>gerund</strong> is the <strong>-ing form of a verb</strong> that functions grammatically as a <strong>noun</strong>.
+                            <span class="block text-sm text-matcha-500 italic mt-1">En español, muchas veces equivale al <strong>infinitivo</strong> (-ar, -er, -ir) cuando actúa como sustantivo (ej. "Nadar es saludable" → "Swimming is healthy").</span>
+                        </p>
+
+                        <!-- Visual Grammar Diagram -->
+                        <div class="bg-matcha-50 border border-matcha-200 rounded-2xl p-5">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-matcha-600 mb-3">Formation Rules (Verb + -ing)</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                                <div class="bg-white p-3 rounded-xl border border-matcha-100">
+                                    <span class="font-semibold text-matcha-800 block">Standard</span>
+                                    <span class="text-matcha-600">read → <strong>reading</strong></span>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-matcha-100">
+                                    <span class="font-semibold text-matcha-800 block">Silent -e</span>
+                                    <span class="text-matcha-600">make → <strong>making</strong></span>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-matcha-100">
+                                    <span class="font-semibold text-matcha-800 block">CVC Double</span>
+                                    <span class="text-matcha-600">run → <strong>running</strong></span>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-matcha-100">
+                                    <span class="font-semibold text-matcha-800 block">-ie → -ying</span>
+                                    <span class="text-matcha-600">lie → <strong>lying</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Examples with Target Vocab -->
+                        <div class="space-y-3">
+                            <h3 class="font-semibold text-matcha-900 flex items-center gap-2">
+                                <i data-lucide="quote" class="w-4 h-4 text-blush-400"></i> Examples in Context
+                            </h3>
+                            <div class="bg-cream-100 p-4 rounded-xl border-l-4 border-matcha-500 text-sm sm:text-base">
+                                <p class="text-matcha-900"><strong>1. Subject:</strong> <em>Being ${v('stubborn', 'terco/a, obstinado/a')}</em> often prevents meaningful dialogue.</p>
+                                <p class="text-matcha-900 mt-2"><strong>2. Object:</strong> She hates <em>${v('groveling', 'arrastrarse, humillarse')}</em> for anyone's approval.</p>
+                                <p class="text-matcha-900 mt-2"><strong>3. Complement:</strong> His biggest mistake was <em>trusting such a ${v('devious', 'retorcido/a, tramposo/a')} plan</em>.</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 2: SECTION 1 - GERUND VS PRESENT PARTICIPLE ---
+            {
+                section: "1. Introduction",
+                title: "Gerund vs. Present Participle",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 1 • Crucial Distinction</span>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">Gerund vs. Present Participle</h2>
+                        <p class="text-matcha-700 text-sm sm:text-base">
+                            Both end in <strong>-ing</strong>, which creates confusion. The difference is strictly their <strong>grammatical job</strong> in the sentence.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <!-- Gerund Card -->
+                            <div class="bg-matcha-50 rounded-2xl p-5 border border-matcha-200 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-serif text-xl font-bold text-matcha-800">Gerund</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-matcha-200 text-matcha-800 text-xs font-bold">Acts as a NOUN</span>
+                                </div>
+                                <p class="text-xs text-matcha-700">You can usually replace it with <strong>"it"</strong> or <strong>"something"</strong>.</p>
+                                <ul class="space-y-2 text-sm text-matcha-900">
+                                    <li class="bg-white p-2.5 rounded-lg border border-matcha-100"><strong><em>Shivering</em></strong> is a natural reaction to the cold. <span class="text-xs text-matcha-500 block">("It" is a natural reaction)</span></li>
+                                    <li class="bg-white p-2.5 rounded-lg border border-matcha-100">They have a <strong><em>stunning</em></strong> view... <em>Wait!</em> Is "stunning" here a gerund? No! It describes "view" (adjective = participle).</li>
+                                </ul>
+                            </div>
+
+                            <!-- Present Participle Card -->
+                            <div class="bg-blush-50 rounded-2xl p-5 border border-blush-200 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-serif text-xl font-bold text-matcha-900">Present Participle</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-blush-200 text-blush-500 text-xs font-bold">VERB or ADJECTIVE</span>
+                                </div>
+                                <p class="text-xs text-matcha-700">Forms continuous tenses or describes a noun.</p>
+                                <ul class="space-y-2 text-sm text-matcha-900">
+                                    <li class="bg-white p-2.5 rounded-lg border border-blush-100">She is <strong><em>${v('shivering', 'temblando de frío')}</em></strong> in the wind. <span class="text-xs text-blush-500 block">(Continuous verb tense)</span></li>
+                                    <li class="bg-white p-2.5 rounded-lg border border-blush-100">That was a <strong><em>${v('grueling', 'agotador/a, extenuante')}</em></strong> workout. <span class="text-xs text-blush-500 block">(Adjective modifying "workout")</span></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-cream-100 p-4 rounded-xl text-sm text-matcha-800 border border-cream-300">
+                            <strong>🇪🇸 Nota en Español:</strong> Si puedes traducir la palabra <em>-ing</em> por un <strong>infinitivo</strong> o sustantivo, es un <strong>Gerund</strong>. Si se traduce por <em>-ando / -iendo</em> o un adjetivo, es un <strong>Present Participle</strong>.
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 3: EXERCISE 1 (MULTIPLE CHOICE) ---
+            {
+                section: "1. Introduction",
+                title: "Practice: Gerund vs. Participle",
+                render: () => renderMultipleChoice({
+                    id: "ex1_mc",
+                    badge: "Exercise 1 • Multiple Choice",
+                    question: "In the sentence: <em>\"He walked out with a <strong>smug</strong> grin, clearly <strong>enjoying</strong> the chaos he caused.\"</em> — What is the grammatical function of <strong>enjoying</strong>?",
+                    options: [
+                        { label: "A gerund acting as the subject of the sentence.", value: "a" },
+                        { label: "A present participle describing his action/state (adverbial clause).", value: "b" },
+                        { label: "A gerund acting as the object of a preposition.", value: "c" }
+                    ],
+                    correct: "b",
+                    rule: "<strong>Enjoying</strong> introduces a participle clause describing what he was doing as he walked out. It does not act as a noun here (you cannot replace it with 'something').",
+                    extra: "<em>Compare (Gerund):</em> <strong>Enjoying</strong> the chaos is a sign of a <em>devious</em> personality."
+                })
+            },
+
+            // --- SLIDE 4: SECTION 2 - GERUNDS AFTER PREPOSITIONS ---
+            {
+                section: "2. Prepositions",
+                title: "Gerunds After Prepositions",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 2 • Golden Rule</span>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">Always Use a Gerund After a Preposition</h2>
+                        <p class="text-matcha-700 text-sm sm:text-base">
+                            Whenever a verb immediately follows a preposition, it <strong>must</strong> take the <strong>-ing</strong> form. No exceptions!
+                            <span class="block text-xs text-matcha-500 mt-1 italic">En español decimos "antes de salir", "sin decir". En inglés nunca uses "to" + verbo base tras una preposición.</span>
+                        </p>
+
+                        <!-- Preposition Pills Grid -->
+                        <div class="flex flex-wrap gap-2">
+                            ${['after', 'before', 'without', 'by', 'about', 'for', 'in', 'on', 'at', 'of', 'from'].map(p =>
+                                `<span class="px-3.5 py-1.5 rounded-xl bg-matcha-100 text-matcha-800 font-semibold text-sm border border-matcha-200">${p} + -ing</span>`
+                            ).join('')}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100">
+                                <span class="font-bold text-matcha-600">Without:</span> She left <strong>without</strong> <em>saying</em> goodbye.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100">
+                                <span class="font-bold text-matcha-600">By:</span> You strengthen ${v('bonds', 'lazos, vínculos')} <strong>by</strong> <em>listening</em> actively.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100">
+                                <span class="font-bold text-matcha-600">For:</span> He was criticized <strong>for</strong> <em>voicing</em> his ${v('dissent', 'disidencia, desacuerdo')}.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100">
+                                <span class="font-bold text-matcha-600">About:</span> She is worried <strong>about</strong> <em>${v('flunking', 'reprobar un examen')}</em> the final exam.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100">
+                                <span class="font-bold text-matcha-600">Of:</span> I'm tired <strong>of</strong> <em>${v('holding back', 'contenerse, reprimirse')}</em> my real opinions.
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100">
+                                <span class="font-bold text-matcha-600">From:</span> The rain stopped the ${v('mutt', 'perro mestizo/callejero')} <strong>from</strong> <em>entering</em>.
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 5: EXERCISE 2 (FILL IN THE BLANKS) ---
+            {
+                section: "2. Prepositions",
+                title: "Practice: Prepositions + -ing",
+                render: () => renderFillInBlanks({
+                    id: "ex2_fill",
+                    badge: "Exercise 2 • Fill in the Blanks",
+                    instructions: "Complete each sentence with the correct <strong>gerund form</strong> of the verb in parentheses.",
+                    items: [
+                        { text: "1. After _________ (vow) to tell the truth, he felt relieved.", answer: "vowing" },
+                        { text: "2. She succeeded in _________ (stun) the audience with her voice.", answer: "stunning" },
+                        { text: "3. He apologized for _________ (be) so stubborn during the meeting.", answer: "being" },
+                        { text: "4. That story sounds fishy; I'm against _________ (invest) in it.", answer: "investing" }
+                    ],
+                    rule: "Prepositions (<em>after, in, for, against</em>) are strictly followed by a verb in the <strong>-ing</strong> form. Notice the consonant doubling in <em>stunning</em> (CVC).",
+                    extra: "<em>Tip:</em> Always double-check spelling for CVC verbs like <em>stop → stopping, stun → stunning, plan → planning</em>."
+                })
+            },
+
+            // --- SLIDE 6: SECTION 3 - VERB PATTERNS ---
+            {
+                section: "3. Verb Patterns",
+                title: "Verbs Followed by Gerunds",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 3 • Essential Verb Patterns</span>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">18 Verbs Always Followed by -ing</h2>
+                        <p class="text-matcha-700 text-sm">
+                            At B2/C1 level, these verbs must flow automatically with a gerund. Never use <em>to + verb</em> directly after them.
+                        </p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center text-xs sm:text-sm font-semibold">
+                            ${[
+                                'enjoy','avoid','admit','deny','consider','suggest',
+                                'mind','keep','finish','imagine','risk','miss',
+                                'practise','recommend','postpone','quit','resent','appreciate'
+                            ].map(verb => `<div class="bg-matcha-100 text-matcha-800 py-2 px-1 rounded-xl border border-matcha-200">${verb}</div>`).join('')}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm pt-2">
+                            <div class="bg-cream-100 p-3.5 rounded-xl border-l-4 border-blush-400">
+                                <strong>Admit / Deny:</strong> He <strong>denied</strong> <em>having</em> a ${v('fling', 'aventura pasajera')} with his coworker, ${v('albeit', 'aunque, si bien')} his smile looked ${v('smug', 'presumido, engreído')}.
+                            </div>
+                            <div class="bg-cream-100 p-3.5 rounded-xl border-l-4 border-matcha-500">
+                                <strong>Keep / Risk:</strong> She <strong>kept</strong> <em>ignoring</em> the ${v('fishy', 'sospechoso, turbio')} details and <strong>risked</strong> <em>losing</em> everything.
+                            </div>
+                            <div class="bg-cream-100 p-3.5 rounded-xl border-l-4 border-matcha-500">
+                                <strong>Resent / Appreciate:</strong> I truly <strong>appreciate</strong> your <em>being</em> ${v('relentless', 'implacable, incansable')} in this project.
+                            </div>
+                            <div class="bg-cream-100 p-3.5 rounded-xl border-l-4 border-blush-400">
+                                <strong>Suggest / Postpone:</strong> They <strong>suggested</strong> <em>postponing</em> the trip until the storm passed.
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 7: EXERCISE 3 (ERROR CORRECTION) ---
+            {
+                section: "3. Verb Patterns",
+                title: "Practice: Spot the Error",
+                render: () => renderErrorCorrection({
+                    id: "ex3_err",
+                    badge: "Exercise 3 • Error Correction",
+                    sentence: "I strongly suggest to avoid to talk about anything fishy during the interview.",
+                    correctSentence: "I strongly suggest avoiding talking about anything fishy during the interview.",
+                    rule: "Both <strong>suggest</strong> and <strong>avoid</strong> must be followed by a gerund (-ing). Never use <em>to + infinitive</em> after them!",
+                    extra: "<em>Note:</em> If you want a clause after 'suggest', use <em>suggest + that + subject + (should) base verb</em> (e.g. <em>I suggest that you avoid talking</em>)."
+                })
+            },
+
+            // --- SLIDE 8: SECTION 4 - PHRASAL VERBS ---
+            {
+                section: "4. Phrasal Verbs",
+                title: "Phrasal Verbs + Gerunds",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 4 • Idiomatic Structures</span>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">Key Phrasal Verbs Followed by -ing</h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100"><strong>Give up doing:</strong> I gave up <em>trying</em> to convince him.</div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100"><strong>Put off doing:</strong> Stop putting off <em>studying</em>; you'll flunk!</div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100"><strong>End up doing:</strong> We ended up <em>adopting</em> a cute mutt.</div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100"><strong>Carry on doing:</strong> She carried on <em>working</em> despite the fatigue.</div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100"><strong>Feel like doing:</strong> I don't feel like <em>going</em> out in this cold.</div>
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100"><strong>Get around to doing:</strong> I finally got around to <em>organizing</em> my desk.</div>
+                        </div>
+
+                        <!-- Highlight Box for Look forward to -->
+                        <div class="bg-blush-50 border border-blush-200 rounded-2xl p-5 space-y-2">
+                            <div class="flex items-center gap-2 text-blush-500 font-bold text-sm uppercase tracking-wider">
+                                <i data-lucide="alert-circle" class="w-4 h-4"></i> Special Trap: "Look forward to + -ing"
+                            </div>
+                            <p class="text-matcha-900 text-sm leading-relaxed">
+                                Why do we say <em>"I look forward to <strong>meeting</strong> you"</em> and NOT <em>"to meet"</em>?<br>
+                                Because in this expression, <strong>"to" is a preposition</strong> (not part of an infinitive verb). Think of how you can put a noun right after it: <em>"I look forward to <strong>the weekend</strong>."</em> Since it's a preposition, any verb after it must be a <strong>gerund</strong>.
+                            </p>
+                            <p class="text-xs text-matcha-600 italic">
+                                🇪🇸 Misma regla aplica para: <em>be used to doing, get used to doing, object to doing, admit to doing</em>.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 9: EXERCISE 4 (MATCHING) ---
+            {
+                section: "4. Phrasal Verbs",
+                title: "Practice: Match Phrasal Verbs",
+                render: () => renderMatching({
+                    id: "ex4_match",
+                    badge: "Exercise 4 • Matching",
+                    instructions: "Select the correct meaning for each phrasal verb + gerund expression.",
+                    pairs: [
+                        { id: "m1", prompt: "Put off doing", options: ["Stop doing permanently", "Postpone / delay doing", "Do with excitement"], correct: "Postpone / delay doing" },
+                        { id: "m2", prompt: "Get around to doing", options: ["Finally find time to do", "Avoid doing completely", "Regret doing"], correct: "Finally find time to do" },
+                        { id: "m3", prompt: "Carry on doing", options: ["Quit doing", "Continue doing", "Pretend to do"], correct: "Continue doing" },
+                        { id: "m4", prompt: "End up doing", options: ["Eventually do (often unexpectedly)", "Refuse to do", "Plan carefully to do"], correct: "Eventually do (often unexpectedly)" }
+                    ],
+                    rule: "Remember that all phrasal verbs ending in prepositions or adverbial particles take the <strong>-ing</strong> form of the following verb.",
+                    extra: "<em>Example:</em> After a <em>grueling</em> week, we <strong>ended up staying</strong> home and watching movies."
+                })
+            },
+
+            // --- SLIDE 10: SECTION 5 - GERUNDS AS SUBJECTS ---
+            {
+                section: "5. Subjects",
+                title: "Gerunds as Subjects",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 5 • Sentence Architecture</span>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">Gerunds as the Subject of a Sentence</h2>
+                        <p class="text-matcha-700 leading-relaxed text-sm sm:text-base">
+                            When an action itself is the topic of your sentence, start with a <strong>gerund</strong>. A gerund subject is always treated as <strong>singular</strong> (3rd person singular verb: <em>is, requires, improves</em>).
+                        </p>
+
+                        <div class="space-y-4">
+                            <div class="bg-matcha-50 p-5 rounded-2xl border border-matcha-200 flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-matcha-600 text-white flex items-center justify-center font-bold shrink-0">1</div>
+                                <div>
+                                    <p class="font-serif text-xl text-matcha-900"><strong>Reading</strong> <em>improves</em> your vocabulary.</p>
+                                    <p class="text-xs text-matcha-600 mt-1">Notice the singular verb ending <strong>-s</strong> in <em>improves</em>.</p>
+                                </div>
+                            </div>
+                            <div class="bg-blush-50 p-5 rounded-2xl border border-blush-200 flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-blush-400 text-white flex items-center justify-center font-bold shrink-0">2</div>
+                                <div>
+                                    <p class="font-serif text-xl text-matcha-900"><strong>Learning</strong> English <em>requires</em> consistency.</p>
+                                    <p class="text-xs text-matcha-600 mt-1">Even with a plural noun nearby (<em>Making <strong>friends</strong> <strong>is</strong> important</em>), the subject is <strong>Making</strong> (singular).</p>
+                                </div>
+                            </div>
+                            <div class="bg-cream-100 p-5 rounded-2xl border border-cream-300 flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-full bg-matcha-800 text-white flex items-center justify-center font-bold shrink-0">3</div>
+                                <div>
+                                    <p class="font-serif text-xl text-matcha-900"><strong>Not ${v('holding back', 'reprimirse')}</strong> your dissent <em>takes</em> courage.</p>
+                                    <p class="text-xs text-matcha-600 mt-1">To make a gerund negative, simply put <strong>not</strong> directly before it.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 11: SECTION 6 - EXPRESSIONS + GERUNDS ---
+            {
+                section: "6. Expressions",
+                title: "Expressions Followed by Gerunds",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 6 • High-Frequency C1 Idioms</span>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">Fixed Expressions + -ing</h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 shadow-sm">
+                                <span class="font-bold text-matcha-700 block">It's worth doing</span>
+                                <em>That museum is stunning; it's worth <strong>visiting</strong>.</em>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 shadow-sm">
+                                <span class="font-bold text-matcha-700 block">It's no use doing</span>
+                                <em>It's no use <strong>arguing</strong> with someone so stubborn.</em>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 shadow-sm">
+                                <span class="font-bold text-matcha-700 block">Can't help doing</span>
+                                <em>I couldn't help <strong>shivering</strong> during the movie.</em>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 shadow-sm">
+                                <span class="font-bold text-matcha-700 block">Have difficulty doing</span>
+                                <em>They had difficulty <strong>finding</strong> the hidden trail.</em>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 shadow-sm">
+                                <span class="font-bold text-matcha-700 block">Spend time doing</span>
+                                <em>She spent hours <strong>preparing</strong> for the grueling test.</em>
+                            </div>
+                            <div class="bg-blush-50 p-4 rounded-xl border border-blush-200 shadow-sm">
+                                <span class="font-bold text-blush-500 block">Be / Get used to doing</span>
+                                <em>I am used to <strong>waking</strong> up early. (Estar/Acostumbrarse a)</em>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 12: EXERCISE 5 (SENTENCE TRANSFORMATION) ---
+            {
+                section: "6. Expressions",
+                title: "Practice: Sentence Transformation",
+                render: () => renderSentenceTransformation({
+                    id: "ex5_trans",
+                    badge: "Exercise 5 • Sentence Transformation",
+                    prompt: "Rewrite the sentence using the word in <strong>BOLD</strong> so it means the same:",
+                    original: "It is pointless to grovel for their forgiveness.",
+                    keyword: "USE",
+                    answer: "It's no use groveling for their forgiveness.",
+                    altAnswers: ["it is no use groveling for their forgiveness", "it's no use grovelling for their forgiveness", "it is no use grovelling for their forgiveness"],
+                    rule: "The idiom <strong>it's no use + -ing</strong> means 'it is pointless/useless to do something'.",
+                    extra: "<em>Equivalent:</em> <strong>There's no point in groveling</strong> for their forgiveness."
+                })
+            },
+
+            // --- SLIDE 13: SECTION 7 - GERUND VS INFINITIVE (PART 1) ---
+            {
+                section: "7. Gerund vs Infinitive",
+                title: "Meaning Changes (Part 1)",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 7 • C1 Precision</span>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">Verbs That Change Meaning</h2>
+
+                        <div class="space-y-4 text-sm">
+                            <!-- STOP -->
+                            <div class="bg-white p-4 rounded-2xl border border-matcha-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <span class="font-bold text-matcha-700">Stop + doing</span> (Quit an action)
+                                    <p class="text-matcha-600">He <strong>stopped making</strong> excuses and worked hard.</p>
+                                </div>
+                                <div class="border-t md:border-t-0 md:border-l border-matcha-100 pt-2 md:pt-0 md:pl-3">
+                                    <span class="font-bold text-blush-500">Stop + to do</span> (Pause in order to do)
+                                    <p class="text-matcha-600">He <strong>stopped to pet</strong> a friendly mutt on the street.</p>
+                                </div>
+                            </div>
+                            <!-- REMEMBER -->
+                            <div class="bg-white p-4 rounded-2xl border border-matcha-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <span class="font-bold text-matcha-700">Remember + doing</span> (Memory of the past)
+                                    <p class="text-matcha-600">I <strong>remember vowing</strong> never to return there.</p>
+                                </div>
+                                <div class="border-t md:border-t-0 md:border-l border-matcha-100 pt-2 md:pt-0 md:pl-3">
+                                    <span class="font-bold text-blush-500">Remember + to do</span> (Duty / task to perform)
+                                    <p class="text-matcha-600">Please <strong>remember to lock</strong> the door tonight.</p>
+                                </div>
+                            </div>
+                            <!-- FORGET -->
+                            <div class="bg-white p-4 rounded-2xl border border-matcha-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <span class="font-bold text-matcha-700">Forget + doing</span> (Forget a past experience)
+                                    <p class="text-matcha-600">I'll never <strong>forget seeing</strong> that stunning sunset.</p>
+                                </div>
+                                <div class="border-t md:border-t-0 md:border-l border-matcha-100 pt-2 md:pt-0 md:pl-3">
+                                    <span class="font-bold text-blush-500">Forget + to do</span> (Fail to do a task)
+                                    <p class="text-matcha-600">I <strong>forgot to send</strong> the email before noon.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 14: SECTION 7 - GERUND VS INFINITIVE (PART 2) ---
+            {
+                section: "7. Gerund vs Infinitive",
+                title: "Meaning Changes (Part 2)",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 7 • C1 Precision</span>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">Try, Regret, Mean & Go On</h2>
+
+                        <div class="space-y-4 text-sm">
+                            <!-- TRY -->
+                            <div class="bg-white p-4 rounded-2xl border border-matcha-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <span class="font-bold text-matcha-700">Try + doing</span> (Experiment as a solution)
+                                    <p class="text-matcha-600">If you can't sleep, <strong>try drinking</strong> warm tea.</p>
+                                </div>
+                                <div class="border-t md:border-t-0 md:border-l border-matcha-100 pt-2 md:pt-0 md:pl-3">
+                                    <span class="font-bold text-blush-500">Try + to do</span> (Make an effort)
+                                    <p class="text-matcha-600">She <strong>tried to hold back</strong> her tears, but couldn't.</p>
+                                </div>
+                            </div>
+                            <!-- REGRET -->
+                            <div class="bg-white p-4 rounded-2xl border border-matcha-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <span class="font-bold text-matcha-700">Regret + doing</span> (Feel sorry about past)
+                                    <p class="text-matcha-600">He <strong>regrets having</strong> that brief fling.</p>
+                                </div>
+                                <div class="border-t md:border-t-0 md:border-l border-matcha-100 pt-2 md:pt-0 md:pl-3">
+                                    <span class="font-bold text-blush-500">Regret + to do</span> (Formal bad news)
+                                    <p class="text-matcha-600">We <strong>regret to inform</strong> you that your application failed.</p>
+                                </div>
+                            </div>
+                            <!-- MEAN & GO ON -->
+                            <div class="bg-white p-4 rounded-2xl border border-matcha-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <span class="font-bold text-matcha-700">Mean + doing</span> (Involve / result in)
+                                    <p class="text-matcha-600">Reaching C1 <strong>means practising</strong> every day.</p>
+                                    <span class="font-bold text-blush-500 block mt-2">Mean + to do</span> (Intend)
+                                    <p class="text-matcha-600">I didn't <strong>mean to hurt</strong> your feelings.</p>
+                                </div>
+                                <div class="border-t md:border-t-0 md:border-l border-matcha-100 pt-2 md:pt-0 md:pl-3">
+                                    <span class="font-bold text-matcha-700">Go on + doing</span> (Continue the same activity)
+                                    <p class="text-matcha-600">He <strong>went on talking</strong> for hours.</p>
+                                    <span class="font-bold text-blush-500 block mt-2">Go on + to do</span> (Move to the next thing)
+                                    <p class="text-matcha-600">After the intro, she <strong>went on to explain</strong> the rules.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 15: EXERCISE 6 (CHOOSE THE EXPLANATION) ---
+            {
+                section: "7. Gerund vs Infinitive",
+                title: "Practice: Choose the Explanation",
+                render: () => renderMultipleChoice({
+                    id: "ex6_exp",
+                    badge: "Exercise 6 • Choose the Correct Explanation",
+                    question: "Compare: (A) <em>\"I stopped <strong>arguing</strong> with him.\"</em> vs. (B) <em>\"I stopped <strong>to argue</strong> with him.\"</em> — Which explanation is correct?",
+                    options: [
+                        { label: "In (A), I paused what I was doing so I could argue with him. In (B), I quit arguing.", value: "a" },
+                        { label: "In (A), I ended/quit the argument. In (B), I paused another activity in order to start arguing.", value: "b" },
+                        { label: "Both sentences mean the exact same thing.", value: "c" }
+                    ],
+                    correct: "b",
+                    rule: "<strong>Stop + -ing</strong> ends the activity itself. <strong>Stop + to infinitive</strong> explains the <em>reason</em> why you paused a previous activity.",
+                    extra: "<em>Example:</em> I was running, and I <strong>stopped to catch</strong> my breath."
+                })
+            },
+
+            // --- SLIDE 16: SECTION 8 - COMMON MISTAKES ---
+            {
+                section: "8. Common Mistakes",
+                title: "Mistakes by Spanish Speakers",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-matcha-500">Section 8 • L1 Interference</span>
+                        <h2 class="font-serif text-3xl font-bold text-matcha-900">Typical Errors & Fixes</h2>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-rose-600 line-through">✗ I look forward to meet you.</span>
+                                <span class="text-matcha-700 font-semibold">✓ I look forward to <strong>meeting</strong> you.</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-rose-600 line-through">✗ Read is good for the brain.</span>
+                                <span class="text-matcha-700 font-semibold">✓ <strong>Reading</strong> is good for the brain.</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-rose-600 line-through">✗ I am used to wake up early.</span>
+                                <span class="text-matcha-700 font-semibold">✓ I am used to <strong>waking</strong> up early.</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-rose-600 line-through">✗ Thank you for help me.</span>
+                                <span class="text-matcha-700 font-semibold">✓ Thank you for <strong>helping</strong> me.</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-matcha-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <span class="text-rose-600 line-through">✗ I enjoy to travel alone.</span>
+                                <span class="text-matcha-700 font-semibold">✓ I enjoy <strong>travelling</strong> alone.</span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // --- SLIDE 17: EXERCISE 7 (OPEN-ENDED) ---
+            {
+                section: "8. Common Mistakes",
+                title: "Practice: Open-Ended Production",
+                render: () => renderOpenEnded({
+                    id: "ex7_open",
+                    badge: "Exercise 7 • Open-Ended Writing",
+                    prompt: "Write <strong>2 original sentences</strong> using gerunds and at least <strong>two words</strong> from your target vocabulary (e.g. <em>stubborn, relentless, stunning, grueling, hold back, vow</em>).",
+                    sample: "<em>Sample Answer:</em><br>1. <strong>Staying</strong> <em>relentless</em> during a <em>grueling</em> week requires discipline.<br>2. I look forward to <strong>visiting</strong> that <em>stunning</em> coast next summer.",
+                    rule: "Check that every gerund subject takes a singular verb and every verb after a preposition ends in <strong>-ing</strong>."
+                })
+            },
+
+            // --- SLIDE 18: COMPLETION ---
+            {
+                section: "Summary",
+                title: "Lesson Complete!",
+                render: () => `
+                    <div class="bg-cream-50 rounded-3xl p-8 sm:p-12 border border-matcha-200 shadow-sm text-center space-y-6">
+                        <div class="w-16 h-16 rounded-full bg-matcha-100 text-matcha-600 flex items-center justify-center mx-auto">
+                            <i data-lucide="award" class="w-8 h-8"></i>
+                        </div>
+                        <h2 class="font-serif text-4xl font-bold text-matcha-900">Congratulations!</h2>
+                        <p class="text-matcha-700 max-w-xl mx-auto leading-relaxed">
+                            You have completed the interactive B2 → C1 presentation on <strong>Gerunds</strong>. Feel free to use your hand gestures or the menu drawer to review any section or revisit your exercise answers.
+                        </p>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="goToSlide(0)" class="px-6 py-3 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-cream-50 font-semibold shadow-sm transition-all">
+                                Restart Presentation
+                            </button>
+                            <button onclick="toggleSidebar()" class="px-6 py-3 rounded-xl bg-cream-100 hover:bg-matcha-100 text-matcha-800 border border-matcha-200 font-semibold transition-all">
+                                Review Sections
+                            </button>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // ============================================================
+        // 3. INTERACTIVE EXERCISE RENDERERS
+        // ============================================================
+        function renderFeedbackBox(isCorrect, rule, extra, correctAnsText) {
+            return `
+                <div class="mt-5 p-4 rounded-2xl border ${isCorrect ? 'bg-matcha-50 border-matcha-300 text-matcha-900' : 'bg-blush-50 border-blush-300 text-matcha-900'} space-y-1.5 text-sm">
+                    <div class="font-bold flex items-center gap-2 ${isCorrect ? 'text-matcha-700' : 'text-blush-500'}">
+                        <i data-lucide="${isCorrect ? 'check-circle' : 'x-circle'}" class="w-4 h-4"></i>
+                        ${isCorrect ? 'Correct!' : 'Incorrect — Review the rule below'}
+                    </div>
+                    ${correctAnsText ? `<p><strong>Correct Answer:</strong> ${correctAnsText}</p>` : ''}
+                    <p><strong>Rule:</strong> ${rule}</p>
+                    ${extra ? `<p class="text-xs text-matcha-600 pt-1">${extra}</p>` : ''}
+                </div>
+            `;
+        }
+
+        function renderMultipleChoice({ id, badge, question, options, correct, rule, extra }) {
+            const saved = userAnswers[id];
+            const isAnswered = saved !== undefined;
+            const isCorrect = saved === correct;
+            const correctLabel = options.find(o => o.value === correct)?.label || '';
+
+            return `
+                <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-5">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blush-500">${badge}</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-matcha-900">${question}</h2>
+                    <div class="space-y-2.5 pt-2">
+                        ${options.map(opt => {
+                            let cls = "bg-white border-matcha-200 hover:bg-matcha-50 text-matcha-800";
+                            if (isAnswered) {
+                                if (opt.value === correct) cls = "bg-matcha-100 border-matcha-500 text-matcha-900 font-semibold";
+                                else if (opt.value === saved) cls = "bg-blush-100 border-blush-400 text-matcha-900";
+                            }
+                            return `
+                                <button onclick="submitMC('${id}', '${opt.value}')" class="w-full text-left p-4 rounded-xl border transition-all text-sm sm:text-base flex items-center gap-3 ${cls}">
+                                    <span class="w-5 h-5 rounded-full border-2 ${saved === opt.value ? 'border-matcha-600 bg-matcha-600' : 'border-matcha-300'} shrink-0"></span>
+                                    <span>${opt.label}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                    ${isAnswered ? renderFeedbackBox(isCorrect, rule, extra, correctLabel) : ''}
+                </div>
+            `;
+        }
+        function submitMC(id, val) {
+            userAnswers[id] = val;
+            renderCurrentSlide();
+        }
+
+        function renderFillInBlanks({ id, badge, instructions, items, rule, extra }) {
+            const saved = userAnswers[id] || { submitted: false, vals: items.map(() => '') };
+            let allCorrect = saved.submitted && items.every((item, i) => (saved.vals[i] || '').trim().toLowerCase() === item.answer.toLowerCase());
+
+            return `
+                <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-5">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blush-500">${badge}</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-matcha-900">Complete the Sentences</h2>
+                    <p class="text-sm text-matcha-700">${instructions}</p>
+                    <div class="space-y-3">
+                        ${items.map((item, i) => `
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100 flex flex-col sm:flex-row sm:items-center gap-2 justify-between text-sm">
+                                <span>${item.text}</span>
+                                <input id="${id}-in-${i}" type="text" value="${saved.vals[i] || ''}" placeholder="Type -ing verb..."
+                                    class="px-3 py-1.5 rounded-lg border ${saved.submitted ? ((saved.vals[i]||'').trim().toLowerCase() === item.answer ? 'border-matcha-500 bg-matcha-50' : 'border-blush-400 bg-blush-50') : 'border-matcha-200'} focus:outline-none focus:ring-2 focus:ring-matcha-400 w-full sm:w-44">
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button onclick="submitFill('${id}', ${items.length})" class="px-6 py-2.5 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-cream-50 font-semibold text-sm shadow-sm transition-all">
+                        Check Answers
+                    </button>
+                    ${saved.submitted ? renderFeedbackBox(allCorrect, rule, extra, items.map((it, i) => `${i+1}. ${it.answer}`).join(', ')) : ''}
+                </div>
+            `;
+        }
+        function submitFill(id, count) {
+            const vals = [];
+            for (let i = 0; i < count; i++) {
+                vals.push(document.getElementById(`${id}-in-${i}`).value);
+            }
+            userAnswers[id] = { submitted: true, vals };
+            renderCurrentSlide();
+        }
+
+        function renderErrorCorrection({ id, badge, sentence, correctSentence, rule, extra }) {
+            const saved = userAnswers[id] || { submitted: false, text: '' };
+            const norm = s => s.toLowerCase().replace(/[.,!?]/g, '').trim();
+            const isCorrect = saved.submitted && norm(saved.text) === norm(correctSentence);
+
+            return `
+                <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-5">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blush-500">${badge}</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-matcha-900">Fix the Grammatical Error</h2>
+                    <div class="bg-blush-50 border-l-4 border-blush-400 p-4 rounded-xl text-matcha-900 font-medium text-base">
+                        "${sentence}"
+                    </div>
+                    <textarea id="${id}-txt" rows="2" placeholder="Write the corrected sentence here..." class="w-full p-3.5 rounded-xl border border-matcha-200 focus:outline-none focus:ring-2 focus:ring-matcha-400 text-sm">${saved.text}</textarea>
+                    <button onclick="submitTextEx('${id}')" class="px-6 py-2.5 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-cream-50 font-semibold text-sm shadow-sm transition-all">
+                        Check Correction
+                    </button>
+                    ${saved.submitted ? renderFeedbackBox(isCorrect, rule, extra, correctSentence) : ''}
+                </div>
+            `;
+        }
+
+        function renderMatching({ id, badge, instructions, pairs, rule, extra }) {
+            const saved = userAnswers[id] || { submitted: false, vals: {} };
+            const allCorrect = saved.submitted && pairs.every(p => saved.vals[p.id] === p.correct);
+
+            return `
+                <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-5">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blush-500">${badge}</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-matcha-900">Match Each Expression</h2>
+                    <p class="text-sm text-matcha-700">${instructions}</p>
+                    <div class="space-y-3">
+                        ${pairs.map(p => `
+                            <div class="bg-white p-3.5 rounded-xl border border-matcha-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                                <span class="font-bold text-matcha-800">${p.prompt}</span>
+                                <select id="${id}-sel-${p.id}" class="p-2 rounded-lg border border-matcha-200 bg-cream-50 focus:outline-none focus:ring-2 focus:ring-matcha-400">
+                                    <option value="">-- Choose meaning --</option>
+                                    ${p.options.map(opt => `<option value="${opt}" ${saved.vals[p.id] === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                                </select>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button onclick="submitMatch('${id}', ${JSON.stringify(pairs.map(p => p.id)).replace(/"/g, '&quot;')})" class="px-6 py-2.5 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-cream-50 font-semibold text-sm shadow-sm transition-all">
+                        Check Matches
+                    </button>
+                    ${saved.submitted ? renderFeedbackBox(allCorrect, rule, extra, pairs.map(p => `${p.prompt} = ${p.correct}`).join(' • ')) : ''}
+                </div>
+            `;
+        }
+        function submitMatch(id, pairIds) {
+            const vals = {};
+            pairIds.forEach(pid => { vals[pid] = document.getElementById(`${id}-sel-${pid}`).value; });
+            userAnswers[id] = { submitted: true, vals };
+            renderCurrentSlide();
+        }
+
+        function renderSentenceTransformation({ id, badge, prompt, original, keyword, answer, altAnswers = [], rule, extra }) {
+            const saved = userAnswers[id] || { submitted: false, text: '' };
+            const norm = s => s.toLowerCase().replace(/[.,!?]/g, '').trim();
+            const isCorrect = saved.submitted && (norm(saved.text) === norm(answer) || altAnswers.map(norm).includes(norm(saved.text)));
+
+            return `
+                <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-5">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blush-500">${badge}</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-matcha-900">Key Word Transformation</h2>
+                    <p class="text-sm text-matcha-700">${prompt}</p>
+                    <div class="bg-cream-100 p-4 rounded-xl border border-cream-300 space-y-1">
+                        <p class="text-matcha-900 font-medium">"${original}"</p>
+                        <span class="inline-block px-2.5 py-0.5 bg-matcha-200 text-matcha-900 text-xs font-bold rounded-md">KEY WORD: ${keyword}</span>
+                    </div>
+                    <input id="${id}-txt" type="text" value="${saved.text}" placeholder="Type your transformed sentence..." class="w-full p-3.5 rounded-xl border border-matcha-200 focus:outline-none focus:ring-2 focus:ring-matcha-400 text-sm">
+                    <button onclick="submitTextEx('${id}')" class="px-6 py-2.5 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-cream-50 font-semibold text-sm shadow-sm transition-all">
+                        Check Answer
+                    </button>
+                    ${saved.submitted ? renderFeedbackBox(isCorrect, rule, extra, answer) : ''}
+                </div>
+            `;
+        }
+        function submitTextEx(id) {
+            userAnswers[id] = { submitted: true, text: document.getElementById(`${id}-txt`).value };
+            renderCurrentSlide();
+        }
+
+        function renderOpenEnded({ id, badge, prompt, sample, rule }) {
+            const saved = userAnswers[id] || { submitted: false, text: '' };
+            return `
+                <div class="bg-cream-50 rounded-3xl p-6 sm:p-10 border border-matcha-200 shadow-sm space-y-5">
+                    <span class="text-xs font-bold uppercase tracking-widest text-blush-500">${badge}</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-matcha-900">Write Your Own Examples</h2>
+                    <p class="text-sm text-matcha-700">${prompt}</p>
+                    <textarea id="${id}-txt" rows="3" placeholder="1. ...\n2. ..." class="w-full p-3.5 rounded-xl border border-matcha-200 focus:outline-none focus:ring-2 focus:ring-matcha-400 text-sm">${saved.text}</textarea>
+                    <button onclick="submitTextEx('${id}')" class="px-6 py-2.5 rounded-xl bg-matcha-600 hover:bg-matcha-700 text-cream-50 font-semibold text-sm shadow-sm transition-all">
+                        Save & Compare Sample
+                    </button>
+                    ${saved.submitted ? `
+                        <div class="mt-4 p-4 rounded-2xl bg-matcha-50 border border-matcha-300 text-sm text-matcha-900 space-y-2">
+                            <p class="font-bold text-matcha-700">✓ Response saved!</p>
+                            <p>${sample}</p>
+                            <p class="text-xs text-matcha-600">${rule}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 4. NAVIGATION LOGIC (SHARED BY BUTTONS, KEYS, AND GESTURES)
+        // ============================================================
+        function renderCurrentSlide() {
+            const slide = slides[currentSlideIndex];
+            const container = document.getElementById('slide-container');
+            container.innerHTML = `<div class="slide-enter">${slide.render()}</div>`;
+
+            // Update counters & progress
+            const num = currentSlideIndex + 1;
+            const total = slides.length;
+            document.getElementById('header-slide-counter').textContent = `Slide ${num} / ${total}`;
+            document.getElementById('footer-slide-counter').textContent = `${num} / ${total}`;
+            document.getElementById('header-section-badge').textContent = slide.section;
+            document.getElementById('progress-bar').style.width = `${(num / total) * 100}%`;
+
+            // Button states
+            document.getElementById('prev-btn').disabled = currentSlideIndex === 0;
+            document.getElementById('next-btn').disabled = currentSlideIndex === total - 1;
+
+            // Update sidebar active highlight
+            renderSidebar();
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextSlide() {
+            if (currentSlideIndex < slides.length - 1) {
+                currentSlideIndex++;
+                renderCurrentSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                renderCurrentSlide();
+            }
+        }
+
+        function goToSlide(idx) {
+            currentSlideIndex = Math.max(0, Math.min(slides.length - 1, idx));
+            renderCurrentSlide();
+            if (!document.getElementById('sidebar-drawer').classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+        }
+
+        function renderSidebar() {
+            const list = document.getElementById('sidebar-nav-list');
+            list.innerHTML = slides.map((s, idx) => `
+                <button onclick="goToSlide(${idx})" class="w-full text-left px-3 py-2 rounded-xl text-xs transition-all flex items-center justify-between ${idx === currentSlideIndex ? 'bg-matcha-600 text-cream-50 font-semibold shadow-sm' : 'hover:bg-matcha-100 text-matcha-800'}">
+                    <span class="truncate pr-2">${idx + 1}. ${s.title}</span>
+                    <span class="text-[10px] opacity-75 shrink-0">${s.section.split('.')[0]}</span>
+                </button>
+            `).join('');
+        }
+
+        function toggleSidebar() {
+            const drawer = document.getElementById('sidebar-drawer');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            drawer.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function toggleGesturePanel() {
+            const panel = document.getElementById('gesture-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        // Keyboard fallback navigation
+        window.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        function showGestureFlash(direction) {
+            const flash = document.getElementById('gesture-flash');
+            const text = document.getElementById('gesture-flash-text');
+            const icon = document.getElementById('gesture-flash-icon');
+            flash.classList.remove('hidden', 'gesture-overlay-active');
+            void flash.offsetWidth; // trigger reflow
+            if (direction === 'NEXT') {
+                text.textContent = 'NEXT SLIDE →';
+                icon.innerHTML = `<i data-lucide="arrow-right-circle" class="w-8 h-8"></i>`;
+            } else {
+                text.textContent = '← PREVIOUS SLIDE';
+                icon.innerHTML = `<i data-lucide="arrow-left-circle" class="w-8 h-8"></i>`;
+            }
+            flash.classList.add('gesture-overlay-active');
+            lucide.createIcons();
+            setTimeout(() => flash.classList.add('hidden'), 850);
+        }
+
+        // ============================================================
+        // 5. MEDIAPIPE HANDS REAL-TIME SWIPE NAVIGATION
+        // ============================================================
+        let mpHands = null;
+        let mpCamera = null;
+        let isGestureRunning = false;
+
+        // Swipe Algorithm Parameters
+        const COOLDOWN_MS = 800; // Strictly enforce 800 ms cooldown
+        const SWIPE_THRESHOLD = 0.14; // Normalized horizontal displacement (mirrored: right = +deltaX, left = -deltaX)
+        const NEUTRAL_VELOCITY = 0.025;
+        let lastTriggerTime = 0;
+        let palmHistory = []; // Stores smoothed X positions
+        let smoothedX = null;
+        let waitingForNeutral = false;
+
+        function isOpenHand(landmarks) {
+            // Simple heuristic: check if at least 3 fingertips are above their PIP joints (extended)
+            const tips = [8, 12, 16, 20];
+            const pips = [6, 10, 14, 18];
+            let extended = 0;
+            for (let i = 0; i < 4; i++) {
+                if (landmarks[tips[i]].y < landmarks[pips[i]].y) extended++;
+            }
+            return extended >= 3;
+        }
+
+        function onHandResults(results) {
+            const canvas = document.getElementById('gesture-canvas');
+            const ctx = canvas.getContext('2d');
+            const video = document.getElementById('webcam-preview');
+            canvas.width = video.clientWidth || 260;
+            canvas.height = video.clientHeight || 128;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const handDot = document.getElementById('hand-dot');
+            const handStatus = document.getElementById('hand-status-text');
+            const dirText = document.getElementById('gesture-dir-text');
+
+            if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+                handDot.className = 'w-1.5 h-1.5 rounded-full bg-stone-400';
+                handStatus.textContent = 'No Hand';
+                dirText.textContent = 'Neutral';
+                palmHistory = [];
+                smoothedX = null;
+                waitingForNeutral = false;
+                return;
+            }
+
+            const lm = results.multiHandLandmarks[0];
+            // Palm center approximated by average of wrist(0), index MCP(5), pinky MCP(17)
+            // Mirror X so physically swiping RIGHT increases X (0 -> 1) and swiping LEFT decreases X (1 -> 0)
+            const rawPalmX = 1 - ((lm[0].x + lm[5].x + lm[17].x) / 3);
+            const rawPalmY = (lm[0].y + lm[5].y + lm[17].y) / 3;
+
+            // Draw palm indicator dot on canvas
+            ctx.beginPath();
+            ctx.arc(rawPalmX * canvas.width, rawPalmY * canvas.height, 8, 0, 2 * Math.PI);
+            ctx.fillStyle = isOpenHand(lm) ? '#a8bf9b' : '#df8899';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            handDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+            handStatus.textContent = isOpenHand(lm) ? 'Open Hand' : 'Hand Detected';
+
+            // Exponential smoothing
+            const alpha = 0.4;
+            smoothedX = smoothedX === null ? rawPalmX : (alpha * rawPalmX + (1 - alpha) * smoothedX);
+
+            const now = Date.now();
+            palmHistory.push({ x: smoothedX, t: now });
+            // Keep last 450ms of movement history
+            palmHistory = palmHistory.filter(p => now - p.t <= 450);
+
+            if (palmHistory.length < 4) return;
+
+            const startX = palmHistory[0].x;
+            const deltaX = smoothedX - startX;
+            const recentDelta = smoothedX - palmHistory[palmHistory.length - 2].x;
+
+            // Wait for neutral (hand stops moving) after a swipe before allowing another
+            if (waitingForNeutral) {
+                if (Math.abs(recentDelta) < NEUTRAL_VELOCITY) {
+                    waitingForNeutral = false;
+                    palmHistory = [{ x: smoothedX, t: now }];
+                }
+                dirText.textContent = 'Cooldown...';
+                return;
+            }
+
+            if (Math.abs(deltaX) > 0.04) {
+                dirText.textContent = deltaX > 0 ? 'Right →' : '← Left';
+            } else {
+                dirText.textContent = 'Neutral';
+            }
+
+            // Trigger Swipe if open hand, enough distance, and outside 800 ms cooldown
+            if (isOpenHand(lm) && (now - lastTriggerTime > COOLDOWN_MS)) {
+                if (deltaX >= SWIPE_THRESHOLD) {
+                    // Physical swipe to the RIGHT → NEXT slide
+                    lastTriggerTime = now;
+                    waitingForNeutral = true;
+                    palmHistory = [];
+                    document.getElementById('last-gesture-text').textContent = 'RIGHT → NEXT';
+                    showGestureFlash('NEXT');
+                    nextSlide();
+                } else if (deltaX <= -SWIPE_THRESHOLD) {
+                    // Physical swipe to the LEFT → PREVIOUS slide
+                    lastTriggerTime = now;
+                    waitingForNeutral = true;
+                    palmHistory = [];
+                    document.getElementById('last-gesture-text').textContent = 'LEFT → PREVIOUS';
+                    showGestureFlash('PREV');
+                    prevSlide();
+                }
+            }
+        }
+
+        async function startGestureControl() {
+            const errEl = document.getElementById('cam-error-msg');
+            errEl.classList.add('hidden');
+            try {
+                const video = document.getElementById('webcam-preview');
+                document.getElementById('cam-state-text').textContent = 'Starting...';
+
+                if (!mpHands) {
+                    mpHands = new Hands({
+                        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+                    });
+                    mpHands.setOptions({
+                        maxNumHands: 1,
+                        modelComplexity: 1,
+                        minDetectionConfidence: 0.65,
+                        minTrackingConfidence: 0.65
+                    });
+                    mpHands.onResults(onHandResults);
+                }
+
+                mpCamera = new Camera(video, {
+                    onFrame: async () => {
+                        if (isGestureRunning) await mpHands.send({ image: video });
+                    },
+                    width: 320,
+                    height: 240
+                });
+
+                await mpCamera.start();
+                isGestureRunning = true;
+
+                video.classList.remove('hidden');
+                document.getElementById('cam-placeholder').classList.add('hidden');
+                document.getElementById('cam-state-text').textContent = 'Active';
+                document.getElementById('header-cam-dot').className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                document.getElementById('start-gesture-btn').disabled = true;
+                document.getElementById('stop-gesture-btn').disabled = false;
+            } catch (err) {
+                document.getElementById('cam-state-text').textContent = 'Error';
+                errEl.textContent = 'Camera unavailable or permission denied. You can continue using buttons or arrow keys.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function stopGestureControl() {
+            isGestureRunning = false;
+            if (mpCamera) {
+                mpCamera.stop();
+            }
+            const video = document.getElementById('webcam-preview');
+            video.classList.add('hidden');
+            document.getElementById('cam-placeholder').classList.remove('hidden');
+            document.getElementById('cam-state-text').textContent = 'Stopped';
+            document.getElementById('header-cam-dot').className = 'w-2 h-2 rounded-full bg-stone-400';
+            document.getElementById('hand-dot').className = 'w-1.5 h-1.5 rounded-full bg-stone-400';
+            document.getElementById('hand-status-text').textContent = 'No Hand';
+            document.getElementById('gesture-dir-text').textContent = 'Neutral';
+            document.getElementById('start-gesture-btn').disabled = false;
+            document.getElementById('stop-gesture-btn').disabled = true;
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            renderCurrentSlide();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
